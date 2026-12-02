@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# OFFLINE SYNTHETIC FIXTURE. Replace methods/cases before measuring live models.
+description: AI API optimizer local wiring and negative-control fixture
+prompts:
+  - '{{input}}'
+providers:
+  - id: file://./provider.mjs
+    label: fixture-parser
+    config:
+      candidateId: fixture-parser
+      module: ./fixture-app.mjs
+      measurementMode: synthetic
+  - id: file://./provider.mjs
+    label: fixture-constant
+    config:
+      candidateId: fixture-constant
+      module: ./fixture-app.mjs
+      measurementMode: synthetic
+evaluateOptions:
+  maxConcurrency: 1
+  repeat: 1
+  cache: false
+  timeoutMs: 5000
+  maxEvalTimeMs: 30000
+tests:
+  - description: Known label
+    metadata:
+      case_id: fixture-01
+    vars:
+      input: 'type=shirt'
+    assert:
+      - type: equals
+        value: shirt
+  - description: Another label
+    metadata:
+      case_id: fixture-02
+    vars:
+      input: 'type=coat'
+    assert:
+      - type: equals
+        value: coat
+  - description: Unsupported input
+    metadata:
+      case_id: fixture-03
+    vars:
+      input: 'no label present'
+    assert:
+      - type: equals
+        value: unknown
+  - description: Different known label
+    metadata:
+      case_id: fixture-04
+    vars:
+      input: 'type=trousers'
+    assert:
+      - type: equals
+        value: trousers

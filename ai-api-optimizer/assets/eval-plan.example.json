@@ -1,0 +1,74 @@
+{
+  "example_only": true,
+  "note": "Illustrative rates and caps, not real provider prices or spending authorization. Replace all candidates, prices, stages and limits from the actual task.",
+  "currency": "USD",
+  "budget_usd": 5,
+  "reserve_usd": 0.5,
+  "external_cost_bound_usd": 0,
+  "candidates": [
+    {
+      "id": "example-single-call",
+      "per_task_overhead_usd": 0,
+      "calls": [
+        {
+          "name": "one-bounded-model-call",
+          "role": "inference",
+          "count": 1,
+          "max_attempts": 1,
+          "input_tokens_cap": 2000,
+          "output_tokens_cap": 500,
+          "input_usd_per_million": 0.5,
+          "output_usd_per_million": 2,
+          "fixed_usd_per_attempt": 0
+        }
+      ]
+    },
+    {
+      "id": "example-cascade",
+      "per_task_overhead_usd": 0,
+      "calls": [
+        {
+          "name": "first-pass",
+          "role": "inference",
+          "count": 1,
+          "max_attempts": 1,
+          "bound_usd_per_attempt": 0.001
+        },
+        {
+          "name": "fallback-worst-case-every-task",
+          "role": "inference",
+          "count": 1,
+          "max_attempts": 2,
+          "bound_usd_per_attempt": 0.008
+        },
+        {
+          "name": "quality-judge",
+          "role": "grader",
+          "count": 1,
+          "max_attempts": 1,
+          "bound_usd_per_attempt": 0.001
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "name": "smoke",
+      "cases": 2,
+      "repeats": 1,
+      "candidate_ids": ["example-single-call", "example-cascade"]
+    },
+    {
+      "name": "pilot",
+      "cases": 10,
+      "repeats": 2,
+      "candidate_ids": ["example-single-call", "example-cascade"]
+    },
+    {
+      "name": "holdout",
+      "cases": 80,
+      "repeats": 2,
+      "candidate_ids": ["example-single-call", "example-cascade"]
+    }
+  ]
+}
